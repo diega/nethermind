@@ -254,7 +254,9 @@ namespace Nethermind.Consensus.Producers
 
             if (Logger.IsDebug) Logger.Debug($"Setting total difficulty to {parent.TotalDifficulty} + {difficulty}.");
 
-            header.BaseFeePerGas = BaseFeeCalculator.Calculate(parent, _specProvider.GetSpec(header));
+            IReleaseSpec spec = _specProvider.GetSpec(header);
+            header.BaseFeePerGas = BaseFeeCalculator.Calculate(parent, spec);
+            header.HasBaseFeePerGas = spec.IsEip1559Enabled;
 
             return header;
         }

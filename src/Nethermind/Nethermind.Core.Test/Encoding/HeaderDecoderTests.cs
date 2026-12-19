@@ -106,6 +106,34 @@ public class HeaderDecoderTests
     }
 
     [Test]
+    public void Zero_base_fee_the_header_carries_round_trips_with_its_hash()
+    {
+        BlockHeader header = Build.A.BlockHeader.WithBaseFee(0).WithNonce(0).WithDifficulty(0).TestObject;
+        header.HasBaseFeePerGas = true;
+        HeaderDecoder decoder = new();
+        byte[] rlp = decoder.Encode(header);
+        BlockHeader decoded = DecodeHeader(rlp);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(rlp, Is.EqualTo(decoder.Encode(header, RlpBehaviors.Eip1559Header)));
+            Assert.That(decoded.HasBaseFeePerGas, Is.True);
+            Assert.That(decoded.BaseFeePerGas, Is.EqualTo(UInt256.Zero));
+            Assert.That(decoder.Encode(decoded), Is.EqualTo(rlp));
+            Assert.That(decoded.CalculateHash(), Is.EqualTo(Keccak.Compute(rlp)));
+            Assert.That(decoded.CloneForProcessing().CalculateHash(), Is.EqualTo(Keccak.Compute(rlp)));
+        }
+    }
+
+    [Test]
+    public void Header_without_base_fee_decodes_without_it()
+    {
+        BlockHeader header = Build.A.BlockHeader.WithBaseFee(0).WithNonce(0).WithDifficulty(0).TestObject;
+
+        Assert.That(DecodeHeader(Rlp.Encode(header)).HasBaseFeePerGas, Is.False);
+    }
+
+    [Test]
     public void Can_encode_with_withdrawals()
     {
         BlockHeader header = Build.A.BlockHeader.WithBaseFee(1).WithNonce(0).WithDifficulty(0)

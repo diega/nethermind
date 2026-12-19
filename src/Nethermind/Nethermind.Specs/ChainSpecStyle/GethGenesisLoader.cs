@@ -324,7 +324,8 @@ public class GethGenesisLoader(IJsonSerializer serializer, ILogManager? logManag
             ReceiptsRoot = Keccak.EmptyTreeHash,
             StateRoot = Keccak.EmptyTreeHash,
             TxRoot = Keccak.EmptyTreeHash,
-            BaseFeePerGas = baseFee
+            BaseFeePerGas = baseFee,
+            HasBaseFeePerGas = config.LondonBlock == 0,
         };
 
         static bool IsForkActive(ulong? forkTime, ulong timestamp) => forkTime <= timestamp;

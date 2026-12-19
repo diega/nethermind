@@ -71,7 +71,12 @@ namespace Nethermind.Serialization.Rlp
             blockHeader.GasUsed = gasUsed;
             if ((rlpBehaviors & RlpBehaviors.ExcludeHashes) == 0) blockHeader.Hash = Keccak.Compute(headerRlp);
 
-            if (fields.HasNext) blockHeader.BaseFeePerGas = fields.DecodeUInt256<TCanonicalChecks>();
+            if (fields.HasNext)
+            {
+                blockHeader.BaseFeePerGas = fields.DecodeUInt256<TCanonicalChecks>();
+                blockHeader.HasBaseFeePerGas = true;
+            }
+
             if (fields.HasNext) blockHeader.WithdrawalsRoot = fields.DecodeKeccak();
             if (fields.HasNext) blockHeader.BlobGasUsed = fields.DecodeULong<TCanonicalChecks>();
             if (fields.HasNext) blockHeader.ExcessBlobGas = fields.DecodeULong<TCanonicalChecks>();
@@ -214,7 +219,7 @@ namespace Nethermind.Serialization.Rlp
             : header.ParentBeaconBlockRoot is not null ? 5
             : header.BlobGasUsed is not null || header.ExcessBlobGas is not null ? 4
             : header.WithdrawalsRoot is not null ? 2
-            : !header.BaseFeePerGas.IsZero || (rlpBehaviors & RlpBehaviors.Eip1559Header) == RlpBehaviors.Eip1559Header ? 1
+            : header.HasBaseFeePerGas || !header.BaseFeePerGas.IsZero || (rlpBehaviors & RlpBehaviors.Eip1559Header) == RlpBehaviors.Eip1559Header ? 1
             : 0;
 
         public override int GetLength(BlockHeader? item, RlpBehaviors rlpBehaviors)

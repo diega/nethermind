@@ -429,7 +429,8 @@ public class ChainSpecLoader(IJsonSerializer serializer, ILogManager logManager)
             ReceiptsRoot = Keccak.EmptyTreeHash,
             StateRoot = stateRoot,
             TxRoot = Keccak.EmptyTreeHash,
-            BaseFeePerGas = baseFee
+            BaseFeePerGas = baseFee,
+            HasBaseFeePerGas = parameters.Eip1559Transition == 0,
         };
 
         bool withdrawalsEnabled = parameters.Eip4895TransitionTimestamp is not null && genesisHeader.Timestamp >= parameters.Eip4895TransitionTimestamp;

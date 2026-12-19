@@ -89,6 +89,13 @@ public class BlockHeader
     public Hash256? Hash { get; set; }
     public UInt256? TotalDifficulty { get; set; }
     public UInt256 BaseFeePerGas;
+
+    /// <summary>
+    /// Whether the header carries <see cref="BaseFeePerGas"/>, which a zero value cannot tell: a chain may pin the base
+    /// fee at zero from EIP-1559 on, and its headers must still encode the field.
+    /// </summary>
+    public bool HasBaseFeePerGas { get; set; }
+
     public Hash256? WithdrawalsRoot { get; set; }
     public Hash256? ParentBeaconBlockRoot { get; set; }
     public Hash256? RequestsHash { get; set; }
@@ -230,6 +237,7 @@ public class BlockHeader
         dst.TotalDifficulty = TotalDifficulty;
         dst.ReceiptsRoot = ReceiptsRoot;
         dst.BaseFeePerGas = BaseFeePerGas;
+        dst.HasBaseFeePerGas = HasBaseFeePerGas;
         dst.WithdrawalsRoot = WithdrawalsRoot;
         dst.RequestsHash = RequestsHash;
         dst.IsPostMerge = IsPostMerge;
